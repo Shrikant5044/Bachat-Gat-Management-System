@@ -1,0 +1,15 @@
+{
+  "name": "bachatgat-management-system",
+  "version": "1.0.0",
+  "description": "Bachat Gat Management System",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "mysql2": "^3.6.0"
+  }
+}

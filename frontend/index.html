@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Bachat Gat Management System - Futuristic Fintech Dashboard" />
+  <title>Bachat Gat - Modern Finance</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Top Navigation (Replaces Sidebar) -->
+  <header class="top-navbar">
+    <div class="nav-brand">
+      <div class="logo">BG</div>
+      <h2>Bachat Gat</h2>
+    </div>
+    
+    <nav class="horizontal-nav" id="mainNav">
+      <button class="nav-item active" data-page="dashboard">Dashboard</button>
+      <button class="nav-item" data-page="members">Members</button>
+      <button class="nav-item" data-page="savings">Savings</button>
+      <button class="nav-item" data-page="loans">Loans</button>
+      <button class="nav-item" data-page="repayments">Repayments</button>
+      <button class="nav-item" data-page="meetings">Meetings</button>
+      <button class="nav-item" data-page="attendance">Attendance</button>
+      <button class="nav-item" data-page="groupfund">Fund</button>
+      <button class="nav-item" data-page="reports">Reports</button>
+    </nav>
+    
+    <div class="nav-actions">
+       <button class="btn btn-outline" id="toggleFilterBtn" onclick="toggleFilterPanel()">📅 Filter</button>
+    </div>
+  </header>
+
+  <!-- Filter Panel (Absolute positioned below topbar) -->
+  <div id="filterPanel" class="elegant-card filter-dropdown">
+    <div class="filter-header">Filter by Date</div>
+    <input type="date" id="globalStartDate" class="date-input" />
+    <div class="filter-to">to</div>
+    <input type="date" id="globalEndDate" class="date-input" />
+    <div class="filter-actions">
+      <button class="btn btn-primary" onclick="applyDateFilter()">Apply</button>
+      <button class="btn btn-outline" onclick="clearDateFilter()">Clear</button>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    
+    <!-- Top Header Title -->
+    <div class="page-header">
+       <h1 id="pageTitle" class="neon-text">Overview</h1>
+       <span class="breadcrumb" id="breadcrumb" style="display:none;">Home / Dashboard</span>
+    </div>
+
+    <!-- Pages Container -->
+    <div class="page-content">
+
+      <!-- ====== DASHBOARD ====== -->
+      <div class="section-page active" id="page-dashboard">
+
+        <!-- KPI Cards Row -->
+        <div class="dashboard-grid">
+
+          <div class="stat-card accent-teal">
+            <div class="stat-icon-wrap si-teal">👥</div>
+            <div class="stat-value" id="stat-members">0</div>
+            <div class="stat-label">Total Members</div>
+            <div class="trend-pill text-green">↑ Active Network</div>
+          </div>
+
+          <div class="stat-card accent-purple">
+            <div class="stat-icon-wrap si-purple">💰</div>
+            <div class="stat-value" id="stat-savings">₹0</div>
+            <div class="stat-label">Total Savings</div>
+            <div class="trend-pill text-green">↑ Steady Growth</div>
+          </div>
+
+          <div class="stat-card accent-gold">
+            <div class="stat-icon-wrap si-gold">🏦</div>
+            <div class="stat-value" id="stat-loans">0</div>
+            <div class="stat-label">Active Loans</div>
+            <div class="trend-pill text-yellow">→ Capital Issued</div>
+          </div>
+
+          <div class="stat-card hero-card">
+            <div class="stat-icon-wrap">🏧</div>
+            <div class="stat-value" id="stat-fund">₹0</div>
+            <div class="stat-label">Fund Balance</div>
+            <div class="trend-pill">↑ Liquidity</div>
+          </div>
+
+        </div><!-- /dashboard-grid -->
+
+        <!-- Chart + Insights -->
+        <div class="dashboard-layout mt-4">
+
+          <!-- Main Premium Chart -->
+          <div class="elegant-card chart-panel">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px;">
+              <div>
+                <div class="panel-title">Savings Trend</div>
+                <div class="panel-heading" id="dashChartHeading">Monthly Overview</div>
+              </div>
+              <div class="chart-legend" id="dashChartLegend">
+                <span class="legend-item">
+                  <span class="legend-dot" style="background:var(--teal); color:var(--teal);"></span> Savings
+                </span>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="dashboardMainChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Side Insights Panel -->
+          <div class="elegant-card p-4" style="display:flex; flex-direction:column;">
+            <div class="panel-title">System Pulse</div>
+            <div class="panel-heading" style="margin-bottom:16px;">Key Insights</div>
+            <div id="dashboardInsightsList" class="insights-list" style="flex:1;">
+              <p>Analyzing data...</p>
+            </div>
+            <div class="section-divider"></div>
+            <div class="quick-actions">
+              <button class="btn btn-outline full-width" onclick="navigateTo('members')">👥 Manage Members</button>
+              <button class="btn btn-outline full-width mt-2" onclick="navigateTo('reports')">📊 Full Reports</button>
+            </div>
+          </div>
+
+        </div><!-- /dashboard-layout -->
+
+        <!-- Simulator & System Health Row -->
+        <div class="dashboard-layout mt-4" style="grid-template-columns: 1fr 1fr;">
+          
+          <!-- System Health Card -->
+          <div class="elegant-card p-4" id="systemHealthCard" style="display:flex; flex-direction:column;">
+            <div class="panel-title">System Health</div>
+            <div class="panel-heading" style="margin-bottom:16px;">Real-time Status</div>
+            
+            <div style="font-size: 24px; font-weight: bold; margin-bottom: 20px; padding: 10px; border-radius: 8px; text-align: center; background: rgba(255,255,255,0.05);" id="healthStatusBadge">
+               Loading...
+            </div>
+            
+            <div class="insights-list" style="flex:1;">
+              <div class="insight-item">
+                <div class="insight-icon">💰</div>
+                <div><span class="insight-num" id="healthFundBalance">₹0</span> Fund Balance</div>
+              </div>
+              <div class="insight-item">
+                <div class="insight-icon">🏦</div>
+                <div><span class="insight-num" id="healthActiveLoans">0</span> Active Loans</div>
+              </div>
+              <div class="insight-item">
+                <div class="insight-icon">⏳</div>
+                <div><span class="insight-num" id="healthPendingSavings">0</span> Pending Savings</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- What-If Simulator Card -->
+          <div class="elegant-card p-4">
+            <div class="panel-title">What-If Simulator</div>
+            <div class="panel-heading" style="margin-bottom:16px;">Loan Calculator</div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label>Loan Amount (₹)</label>
+                <input type="number" id="simAmount" placeholder="e.g. 10000" />
+              </div>
+              <div class="form-group">
+                <label>Interest Rate (% P.A.)</label>
+                <input type="number" step="0.1" id="simRate" placeholder="e.g. 12" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Duration (Months)</label>
+                <input type="number" id="simMonths" placeholder="e.g. 12" />
+              </div>
+              <div class="form-group" style="display:flex; align-items:flex-end;">
+                <button class="btn btn-primary full-width" onclick="runSimulator()">Calculate</button>
+              </div>
+            </div>
+            
+            <div id="simResults" style="display:none; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 15px;">
+               <!-- injected by JS -->
+            </div>
+          </div>
+
+        </div><!-- /dashboard simulator row -->
+      </div>
+
+      <!-- ====== MEMBERS ====== -->
+      <div class="section-page" id="page-members">
+        <div class="table-wrapper elegant-card">
+          <div class="table-header">
+            <h3>Registered Members</h3>
+            <button class="btn btn-primary" onclick="openModal('member')">+ Add Member</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="memberTable">
+              <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Address</th><th>Join Date</th><th>Aadhaar No</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== SAVINGS ====== -->
+      <div class="section-page" id="page-savings">
+        <div class="table-wrapper elegant-card">
+          <div class="table-header">
+            <h3>Savings Ledger</h3>
+            <div class="action-group">
+              <button class="btn btn-outline" onclick="exportTableToCSV('savingsTable', 'savings_records')">📥 CSV</button>
+              <button class="btn btn-primary" onclick="openModal('savings')">+ Add Savings</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="savingsTable">
+              <thead><tr><th>ID</th><th>Member</th><th>Amount</th><th>Month</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== LOANS ====== -->
+      <div class="section-page" id="page-loans">
+        <div class="table-wrapper elegant-card">
+          <div class="table-header">
+            <h3>Loan Portfolio</h3>
+            <div class="action-group">
+              <button class="btn btn-outline" onclick="exportTableToCSV('loanTable', 'loan_records')">📥 CSV</button>
+              <button class="btn btn-primary" onclick="openModal('loan')">+ Issue Loan</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="loanTable">
+              <thead><tr><th>ID</th><th>Member</th><th>Amount</th><th>Date</th><th>Purpose</th><th>Interest</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== REPAYMENTS ====== -->
+      <div class="section-page" id="page-repayments">
+        <div class="table-wrapper elegant-card">
+          <div class="table-header">
+            <h3>Repayment Log</h3>
+            <div class="action-group">
+              <button class="btn btn-outline" onclick="exportTableToCSV('repaymentTable', 'repayment_records')">📥 CSV</button>
+              <button class="btn btn-primary" onclick="openModal('repayment')">+ Add Repayment</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="repaymentTable">
+              <thead><tr><th>ID</th><th>Loan ID</th><th>Member</th><th>Amount</th><th>Date</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== MEETINGS ====== -->
+      <div class="section-page" id="page-meetings">
+        <div class="table-wrapper elegant-card">
+          <div class="table-header">
+            <h3>Meeting History</h3>
+            <button class="btn btn-primary" onclick="openModal('meeting')">+ Schedule Meeting</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="meetingTable">
+              <thead><tr><th>ID</th><th>Date</th><th>Location</th><th>Agenda</th><th>Total Savings</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== ATTENDANCE ====== -->
+      <div class="section-page" id="page-attendance">
+        <div class="table-wrapper elegant-card">
+          <div class="table-header">
+            <h3>Attendance Tracking</h3>
+            <button class="btn btn-primary" onclick="openModal('attendance')">+ Mark Attendance</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="attendanceTable">
+              <thead><tr><th>ID</th><th>Meeting</th><th>Member</th><th>Present</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== GROUP FUND ====== -->
+      <div class="section-page" id="page-groupfund">
+        <div class="table-wrapper elegant-card">
+          <div class="table-header">
+            <h3>Group Fund Ledger</h3>
+            <div class="action-group">
+              <button class="btn btn-outline" onclick="exportTableToCSV('groupfundTable', 'group_fund')">📥 CSV</button>
+              <button class="btn btn-primary" onclick="openModal('groupfund')">+ Add Transaction</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="groupfundTable">
+              <thead><tr><th>ID</th><th>Date</th><th>Type</th><th>Amount</th><th>Description</th><th>Balance After</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== REPORTS ====== -->
+      <div class="section-page" id="page-reports">
+        <div class="dashboard-grid reports-stats-grid">
+          <div class="stat-card elegant-card">
+             <div class="stat-label">Total Analyzed Savings</div>
+             <div class="stat-value" id="report-total-savings">₹0</div>
+          </div>
+          <div class="stat-card elegant-card">
+             <div class="stat-label">Total Capital Deployed</div>
+             <div class="stat-value" id="report-total-loan">₹0</div>
+          </div>
+          <div class="stat-card elegant-card">
+             <div class="stat-label">Outstanding Balances</div>
+             <div class="stat-value" id="report-remaining-loan">₹0</div>
+          </div>
+          <div class="stat-card elegant-card">
+             <div class="stat-label">Average Engagement</div>
+             <div class="stat-value" id="report-avg-attendance">0%</div>
+          </div>
+        </div>
+
+        <div class="reports-tabs mt-4">
+           <button class="btn btn-outline active" id="btn-rtab-savings" onclick="switchReportTab('savings')">Savings Analytics</button>
+           <button class="btn btn-outline" id="btn-rtab-loans" onclick="switchReportTab('loans')">Loan Distribution</button>
+        </div>
+
+        <!-- Tab 1: Savings -->
+        <div id="rtab-savings" class="report-tab-content active mt-4">
+           <div class="dashboard-layout" style="grid-template-columns: 1fr 1fr;">
+             <div class="table-wrapper elegant-card">
+               <div class="table-header"><h3>Member Savings</h3></div>
+               <div class="table-scroll"><table class="data-table" id="reportMemberSavingsTable"><thead><tr><th>Member</th><th>Name</th><th>Savings</th></tr></thead><tbody></tbody></table></div>
+             </div>
+             <div class="table-wrapper elegant-card">
+               <div class="table-header"><h3>Attendance Rates</h3></div>
+               <div class="table-scroll"><table class="data-table" id="reportAttendanceTable"><thead><tr><th>Member</th><th>Name</th><th>Rate</th></tr></thead><tbody></tbody></table></div>
+             </div>
+           </div>
+           
+           <div class="elegant-card mt-4 p-4">
+              <h3 class="panel-title">Monthly Trend</h3>
+              <div style="height: 300px; width:100%;"><canvas id="monthlySavingsChart"></canvas></div>
+           </div>
+        </div>
+
+        <!-- Tab 2: Loans -->
+        <div id="rtab-loans" class="report-tab-content mt-4" style="display:none;">
+           <div class="dashboard-layout" style="grid-template-columns: 1fr 1fr;">
+             <div class="table-wrapper elegant-card">
+               <div class="table-header"><h3>Outstanding Loans</h3></div>
+               <div class="table-scroll"><table class="data-table" id="reportLoanRemainingTable"><thead><tr><th>Loan</th><th>Name</th><th>Total</th><th>Remaining</th></tr></thead><tbody></tbody></table></div>
+             </div>
+             <div class="table-wrapper elegant-card">
+               <div class="table-header"><h3>Top Borrowers</h3></div>
+               <div class="table-scroll"><table class="data-table" id="reportTopBorrowersTable"><thead><tr><th>Member</th><th>Name</th><th>Volume</th></tr></thead><tbody></tbody></table></div>
+             </div>
+           </div>
+           
+           <div class="elegant-card mt-4 p-4" style="display:flex; flex-direction:column; align-items:center;">
+              <h3 class="panel-title" style="align-self:flex-start">Portfolio Division</h3>
+              <div style="height: 300px; width:100%; max-width:500px;"><canvas id="loanDistributionChart"></canvas></div>
+           </div>
+        </div>
+      </div>
+      
+      <!-- ====== PROFILE ====== -->
+      <div class="section-page" id="page-profile">
+        <button class="btn btn-outline mb-4" onclick="navigateTo('members')">← Back to Directory</button>
+        <div class="dashboard-grid reports-stats-grid mb-4">
+          <div class="stat-card elegant-card"><div class="stat-label">Savings Vault</div><div class="stat-value text-green" id="prof-savings">₹0</div></div>
+          <div class="stat-card elegant-card"><div class="stat-label">Total Dispensed</div><div class="stat-value" id="prof-total-loan">₹0</div></div>
+          <div class="stat-card elegant-card"><div class="stat-label">Active Debt</div><div class="stat-value text-red" id="prof-rem-loan">₹0</div></div>
+          <div class="stat-card elegant-card"><div class="stat-label">Attendance Score</div><div class="stat-value text-blue" id="prof-attendance">0%</div></div>
+        </div>
+        <div class="dashboard-layout" style="grid-template-columns: 1fr 1fr;">
+           <div class="table-wrapper elegant-card">
+             <div class="table-header"><h3>Savings Log</h3></div>
+             <div class="table-scroll" style="max-height:300px;"><table class="data-table" id="profSavingsTable"><thead><tr><th>ID</th><th>Amount</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+           </div>
+           <div class="table-wrapper elegant-card">
+             <div class="table-header"><h3>Repayment Log</h3></div>
+             <div class="table-scroll" style="max-height:300px;"><table class="data-table" id="profRepayTable"><thead><tr><th>ID</th><th>Amount</th><th>Date</th></tr></thead><tbody></tbody></table></div>
+           </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modals -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal elegant-card">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="neon-text">Add Record</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="modalForm"></form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="modalSubmitBtn" onclick="submitForm()">Process</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="script.js"></script>
+</body>
+</html>
